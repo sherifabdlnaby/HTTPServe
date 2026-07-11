@@ -1,0 +1,5 @@
+# lychee dead-link checker config. Auto-loaded from repo root.
+# Offline: only verify local/relative file links. External http(s) URLs are skipped.
+# Do not add `exclude_path` here — entries are whole-path regexes and can silently
+# drop inputs (green vacuous pass). hk already scopes the file list.
+offline = true

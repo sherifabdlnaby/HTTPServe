@@ -175,7 +175,12 @@ Icon
 Network Trash Folder
 Temporary Items
 .apdisk
-.gitignore
+
+# JetBrains
 .idea/
-go.mod
-main.go
+
+# mise local overrides (not shared)
+mise.local.toml
+
+# build output
+HTTPServe

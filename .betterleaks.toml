@@ -1,0 +1,21 @@
+# betterleaks secret-scanner config (gitleaks-compatible). Auto-discovered from
+# the repo root. Scaffold: allowlist is commented — add entries only for confirmed
+# false positives, never real secrets.
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Repo-wide allowlist for known-safe matches."
+
+paths = [
+    # '''testdata/.*''',
+]
+
+regexes = [
+    # '''AKIAEXAMPLE[0-9A-Z]+''',
+]
+
+stopwords = [
+    # "example",
+]

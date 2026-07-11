@@ -1,0 +1,10 @@
+# rumdl — Markdown linter/formatter. Auto-loaded from repo root.
+# Scoped to table rules: full markdownlint (esp. MD013) is noise on a short README.
+# `enable` REPLACES the default rule set — only these rules run.
+
+[global]
+enable = ["MD055", "MD056", "MD058", "MD060"]
+cache = false
+
+[MD060]
+style = "aligned"

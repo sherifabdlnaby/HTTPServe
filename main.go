@@ -11,17 +11,14 @@ import (
 )
 
 func main() {
-
 	listener, err := net.Listen("tcp", "localhost:8080")
-	defer listener.Close()
-
 	if err != nil {
 		log.Fatal(err)
 	}
+	defer func() { _ = listener.Close() }()
 
 	for {
 		conn, err := listener.Accept()
-
 		if err != nil {
 			log.Fatal(err)
 		}
@@ -33,12 +30,14 @@ func main() {
 }
 
 func ServeConn(conn net.Conn) {
-
-	//Close Connection after Serve
-	defer conn.Close()
+	// Close Connection after Serve
+	defer func() { _ = conn.Close() }()
 
 	// Deadline TIMEOUT
-	conn.SetDeadline(time.Now().Add(time.Second * 30))
+	if err := conn.SetDeadline(time.Now().Add(time.Second * 30)); err != nil {
+		log.Println(err)
+		return
+	}
 
 	// Create Buffer and Read
 	scanner := bufio.NewScanner(conn)
@@ -48,17 +47,26 @@ func ServeConn(conn net.Conn) {
 
 	// Respond
 	responseBody := "HELLO WORLD <br/> You requested: " + headers["uri"]
-	writeResponse(conn, responseBody)
-
-	return
+	if err := writeResponse(conn, responseBody); err != nil {
+		log.Println(err)
+	}
 }
 
-func writeResponse(conn net.Conn, responseBody string) {
-	io.WriteString(conn, "HTTP/1.1 200 OK\r\n")
-	io.WriteString(conn, "content-type: text/html; charset=UTF-8")
-	fmt.Fprintf(conn, "Content-Length: %d\r\n", len(responseBody))
-	io.WriteString(conn, "\r\n")
-	io.WriteString(conn, responseBody)
+func writeResponse(conn net.Conn, responseBody string) error {
+	if _, err := io.WriteString(conn, "HTTP/1.1 200 OK\r\n"); err != nil {
+		return err
+	}
+	if _, err := io.WriteString(conn, "content-type: text/html; charset=UTF-8\r\n"); err != nil {
+		return err
+	}
+	if _, err := fmt.Fprintf(conn, "Content-Length: %d\r\n", len(responseBody)); err != nil {
+		return err
+	}
+	if _, err := io.WriteString(conn, "\r\n"); err != nil {
+		return err
+	}
+	_, err := io.WriteString(conn, responseBody)
+	return err
 }
 
 func parseHeader(scanner *bufio.Scanner) map[string]string {
@@ -77,7 +85,7 @@ func parseHeader(scanner *bufio.Scanner) map[string]string {
 
 		keyIndex := strings.IndexRune(line, ':')
 		if keyIndex == -1 {
-			break //TODO Invalid Headers error
+			break // TODO Invalid Headers error
 		}
 
 		headers[line[:keyIndex]] = line[keyIndex+2:]
